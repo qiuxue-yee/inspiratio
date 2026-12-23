@@ -231,6 +231,13 @@
     if (!introDisc || introDisc.key !== key || introDisc.text !== app.heroText) introDisc = { key, text: app.heroText, ...introGlobe(W, H, app.heroText) }
     return { t: 0, rot: cam.rot, scale: introDisc.r, tx: introDisc.cx, ty: introDisc.cy }
   }
+  /** The camera while the reader scrolls from the opening screen into the story. */
+  function openingCam(): Cam {
+    const a = introCam(), b = target(null, 'globe')
+    const k = easeCubicInOut(Math.max(0, Math.min(1, app.introP)))
+    return { t: 0, rot: cam.rot, scale: a.scale + (b.scale - a.scale) * k, tx: a.tx + (b.tx - a.tx) * k, ty: a.ty + (b.ty - a.ty) * k }
+  }
+  const opening = () => app.introP < 0.5
   function fly(to: Cam, dur = 1500) {
     const from = { ...cam, rot: [...cam.rot] as [number, number] }
     let d = to.rot[0] - from.rot[0]
@@ -971,7 +978,7 @@
   let wasFast = false
   function labelsLayer() {
     // The opening globe is a picture beside the title: names start with the story.
-    if (!userCam && app.introP < 0.6) return
+    if (app.introP < 0.6) return
     if (fast || (moving && slowMachine)) {
       wasFast = true
       return
@@ -1277,8 +1284,11 @@
     const p = local(e)
     canvas.setPointerCapture(e.pointerId)
     spinning = false
-    userCam = true
-    anim = null
+    // On the opening screen a drag only turns the globe; its place belongs to the page.
+    if (!opening()) {
+      userCam = true
+      anim = null
+    }
     inertia = { x: 0, y: 0 }
     touch()
     dragging = { x: p[0], y: p[1], t: performance.now(), start: app.drawing ? invert(p) : null }
@@ -1326,6 +1336,7 @@
       return
     }
     e.preventDefault()
+    if (opening()) return
     touch()
     spinning = false
     userCam = true
@@ -1405,6 +1416,14 @@
       userCam = true
       fly(target(f.bbox as BBox | null, f.proj))
     }
+  })
+  $effect(() => {
+    if (!app.home) return
+    userCam = false
+    spinning = true
+    mAnim = null
+    dragging = null
+    fly({ ...openingCam(), rot: cam.t === 0 ? [cam.rot[0], -18] : [-20, -18] }, 900)
   })
   let lastInsets = ''
   $effect(() => {
@@ -1490,10 +1509,10 @@
       const dt = Math.min(50, deltaMs) / 1000
       now = t
       if (spinning && !anim && cam.t === 0 && !app.place.bbox && !reduced && !dragging) cam.rot = [cam.rot[0] + dt * 6, cam.rot[1]]
-      if (!userCam && !anim) {
-        const a = introCam(), b = target(null, 'globe')
-        const k = easeCubicInOut(Math.max(0, Math.min(1, app.introP)))
-        cam = { t: 0, rot: cam.rot, scale: a.scale + (b.scale - a.scale) * k, tx: a.tx + (b.tx - a.tx) * k, ty: a.ty + (b.ty - a.ty) * k }
+      if (!userCam) {
+        const o = openingCam()
+        if (anim) anim.to = { ...o, rot: anim.to.rot } // on the way home, while the page still scrolls
+        else cam = o
       }
       // Inertia after a drag.
       if (!dragging && (Math.abs(inertia.x) > 0.005 || Math.abs(inertia.y) > 0.005)) {

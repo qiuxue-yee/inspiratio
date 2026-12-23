@@ -71,7 +71,9 @@
     }
     const onScroll = () => {
       const v = Math.min(1, scrollY / (innerHeight * 0.85))
-      if (Math.abs(v - app.introP) > 0.002 || (v === 1 && app.introP !== 1)) app.introP = v
+      const left = app.introP >= 0.5 && v < 0.5
+      if (Math.abs(v - app.introP) > 0.002 || ((v === 1 || v === 0) && app.introP !== v)) app.introP = v
+      if (left && !CAPTURE) story?.home()
     }
     addEventListener('scroll', onScroll, { passive: true })
     onScroll()
@@ -168,7 +170,6 @@
       <button class="go" onclick={() => story.skip()}>Go straight to the explorer</button>
       <button class="watch" onclick={() => film.show()}>Watch the film</button>
     </div>
-    <span class="cue" aria-hidden="true"></span>
   </section>
   <Story bind:this={story} />
 </main>
@@ -299,9 +300,7 @@
   }
   .go:hover { background: var(--blue); }
   .go:active { transform: scale(0.97); }
-  .cue { position: absolute; left: 50%; bottom: 28px; width: 1px; height: 46px; background: linear-gradient(var(--ink-3), transparent); animation: cue 2s ease-in-out infinite; pointer-events: none; }
   @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
-  @keyframes cue { 0%, 100% { transform: scaleY(0.4); transform-origin: top; opacity: 0.3; } 50% { transform: scaleY(1); opacity: 1; } }
 
   @media (max-width: 899px) {
     .top { grid-template-columns: auto 1fr; padding: 0 14px; height: 60px; }
@@ -331,6 +330,6 @@
   }
   @media (max-width: 479px) { .right :global(.layers) { display: none; } }
   @media (prefers-reduced-motion: reduce) {
-    h1 span, .intro p, .go, .watch, .cue { animation: none; }
+    h1 span, .intro p, .go, .watch { animation: none; }
   }
 </style>

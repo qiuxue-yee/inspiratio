@@ -124,6 +124,8 @@ export const app = $state({
   units: [] as Unit[],
   /** 0 = opening screen, 1 = tool in place. Drives the opening camera and the chrome. */
   introP: 0,
+  /** Bumped when the reader scrolls back up to the opening screen: the map takes its opening place again. */
+  home: 0,
   /** Text boxes of the opening title, which the globe keeps clear of. */
   heroText: [] as { x0: number; y0: number; x1: number; y1: number }[],
   /** Screen space the map should keep clear of floating UI, in px. */

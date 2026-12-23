@@ -65,11 +65,22 @@ const measure = () => {
 }
 const hit = (a, b, m = 0) => a && b && a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.y0 < b.y1 + m && a.y1 > b.y0 - m
 
-/** Radius and centre of the globe on the opening screen, from the pixels of a screenshot-free canvas read. */
-const globe = () => {
-  const cv = document.querySelector('.stage canvas')
-  const k = cv.width / cv.clientWidth
+/** Radius and centre of the globe on the opening screen, from a screenshot without the text (map tiles make the canvas itself unreadable). */
+const reader = await browser.newPage()
+async function globe(page) {
+  const style = await page.addStyleTag({ content: 'main, .top, .veil, .veil-b { visibility: hidden !important }' })
+  const png = (await page.screenshot()).toString('base64')
+  await style.evaluate((el) => el.remove())
+  return reader.evaluate(disc, png)
+}
+const disc = async (png) => {
+  const img = new Image()
+  img.src = 'data:image/png;base64,' + png
+  await img.decode()
+  const cv = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height })
+  const k = 1
   const g = cv.getContext('2d', { willReadFrequently: true })
+  g.drawImage(img, 0, 0)
   const d = g.getImageData(0, 0, cv.width, cv.height).data
   // Columns and rows with plenty of ink, so stray labels outside the disc do not count.
   const ink = (i) => d[i + 3] > 200 && !(d[i] === 246 && d[i + 1] === 245 && d[i + 2] === 241)
@@ -96,7 +107,7 @@ async function run([w, h]) {
     await page.goto(URL, { waitUntil: 'networkidle' })
     await page.waitForTimeout(7000)
     let m = await page.evaluate(measure)
-    const g = await page.evaluate(globe)
+    const g = await globe(page)
     const gap = Math.min(...m.title.map((t) => Math.hypot(Math.max(t.x0 - g.cx, 0, g.cx - t.x1), Math.max(t.y0 - g.cy, 0, g.cy - t.y1)) - g.r))
     ok('opening title clear of the globe', gap >= 8, `${gap.toFixed(0)} px, globe r ${g.r.toFixed(0)}`)
     ok('no sideways scrolling', m.overflow <= 0, `${m.overflow} px`)
@@ -124,6 +135,17 @@ async function run([w, h]) {
       ok(`${name}: chosen option marked on every switch`, m.thumbs)
       if (last) ok('map: zoom buttons clear of the cards', !hit(m.zoom, m.cards))
       if (last) ok('map: Harmonized / Direct splice within reach', m.harm)
+      // From the first step, a flat map and the explorer: back at the top, the globe is where it was at first.
+      if (i === 0 || i === 3 || last) {
+        const here = await page.evaluate(() => scrollY)
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+        await page.waitForTimeout(3000)
+        const b = await globe(page)
+        await shot(`${i + 1}-back-to-top`)
+        ok(`${name}: opening globe back in place`, Math.hypot(b.cx - g.cx, b.cy - g.cy) < 4 && Math.abs(b.r - g.r) < 4, `r ${b.r.toFixed(0)} was ${g.r.toFixed(0)}, centre ${b.cx.toFixed(0)},${b.cy.toFixed(0)} was ${g.cx.toFixed(0)},${g.cy.toFixed(0)}`)
+        await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), here)
+        await page.waitForTimeout(3000)
+      }
     }
     // The download menu must be whole and on screen.
     await page.click('button[aria-label="Download or share"]')

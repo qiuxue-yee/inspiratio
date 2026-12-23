@@ -4,7 +4,7 @@
   import { cubicOut } from 'svelte/easing'
   import { gsap } from 'gsap'
   import { SplitText } from 'gsap/SplitText'
-  import { app, MONTHS, selectWorld, selectRegion, frame } from '../lib/store.svelte'
+  import { app, LAST, MONTHS, selectWorld, selectRegion, frame } from '../lib/store.svelte'
   import PixelFigure from './figures/PixelFigure.svelte'
   import ScoresFigure from './figures/ScoresFigure.svelte'
   import ExamFigure from './figures/ExamFigure.svelte'
@@ -120,6 +120,22 @@
     const i = active
     active = -1
     go(i < 0 ? 0 : i)
+  }
+
+  /** Back on the opening screen: undo what the story and the explorer set, so it looks as it did at first. */
+  export function home() {
+    clearTimeout(pendingStep)
+    if (active < 0) return
+    timers.forEach((t) => t.kill())
+    timers = []
+    scatter(false)
+    active = -1
+    Object.assign(app, { step: 0, free: false, exploring: false, skipping: false, touched: false, playing: false, drawing: false, proj: 'globe', layer: 'fire', cardTab: 'calendar' })
+    app.play = { to: -1, speed: 12 }
+    app.highlight = { ...clear }
+    world('harm')
+    app.month = LAST
+    app.home++
   }
 
   /** Capture mode: start step i now, regardless of scrolling. */
