@@ -5,8 +5,8 @@
 
 | File | Contents |
 |---|---|
-| `freeze.json` 🔒 | The frozen model (E028), parameters, numbers of trees, resampling seeds, interval factor |
-| `submission.parquet` 🔒 | The sealed blind-grading answer sheet: submitted after the freeze and before the test data was seen |
+| `freeze.json` | The frozen model (E028), parameters, numbers of trees, resampling seeds, interval factor |
+| `submission.parquet` | The sealed blind-grading answer sheet: submitted after the freeze and before the test data was seen |
 | `final-test/` | Raw output of the GitHub Actions grader: scores, provenance record, SHA256 of the locked data |
 | `expected/` | Expected hashes for the reproduction check (`pipeline.py` uses them to verify that a rerun matches bit for bit) |
 
