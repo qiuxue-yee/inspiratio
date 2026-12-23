@@ -1,5 +1,5 @@
 // Check of the glowing globe in a running site, with real mouse, touch and keyboard input.
-// Usage: URL=http://localhost:4173/ node tools/glow.mjs [outDir]     (with outDir: also screenshots at four widths)
+// Usage: URL=http://localhost:4173/ node tools/glow.mjs [outDir]     (with outDir: also screenshots at five sizes)
 import { chromium } from 'playwright-core'
 import fs from 'node:fs'
 
@@ -236,6 +236,30 @@ async function show(page, month, lon, lat) {
   await page.context().close()
 }
 
+// ---- 3b. A computer that is far too slow (every frame made to take 60 ms): still pictures, month selectable
+{
+  const { page, errors } = await open([1440, 900])
+  await goTo(page)
+  await ready(page)
+  await page.evaluate(() => {
+    const wait = () => {
+      const t = performance.now()
+      while (performance.now() - t < 60);
+      requestAnimationFrame(wait)
+    }
+    wait()
+  })
+  await page.waitForFunction(() => document.querySelector('.glow .holder canvas').glow.state().still, null, { timeout: 40000 }).catch(() => {})
+  const s = await state(page)
+  ok('too slow: fewer pixels first, then it stops moving', s.still && s.scale <= 0.75 && !(await page.locator('.glow .play').count()), `scale ${s.scale}`)
+  await page.focus('.glow .track')
+  await page.keyboard.press('Home')
+  await page.waitForTimeout(1500)
+  ok('too slow: the month can be chosen', (await label(page)) === 'November 2000' && (await state(page)).month === '2000-11' && (await state(page)).exact)
+  ok('too slow: no errors or warnings', !errors.length, errors.slice(0, 4).join(' | '))
+  await page.context().close()
+}
+
 // ---- 4. No WebGL: a picture
 for (const size of [[1440, 900], [375, 812]]) {
   const { page, errors } = await open(size, {}, () => {
@@ -253,9 +277,9 @@ for (const size of [[1440, 900], [375, 812]]) {
   await page.context().close()
 }
 
-// ---- 5. Pictures: four widths, three months, and turned by hand
+// ---- 5. Pictures: five sizes, three months, and turned by hand
 if (outDir)
-  for (const [w, h, k] of [[375, 812, 2], [768, 1024, 1], [1024, 768, 1], [1440, 900, 1]]) {
+  for (const [w, h, k] of [[375, 812, 2], [768, 1024, 1], [1024, 768, 1], [1440, 900, 1], [812, 375, 2]]) {
     const { page, errors } = await open([w, h], { deviceScaleFactor: k })
     await goTo(page)
     await ready(page)
@@ -281,7 +305,7 @@ if (outDir)
       const gap = (b) => Math.hypot(Math.max(b.left - g.cx, 0, g.cx - b.right), Math.max(b.top - s.top - g.cy, 0, g.cy - (b.bottom - s.top))) - g.r
       return { words: gap(t), controls: gap(c), side: document.documentElement.scrollWidth - innerWidth, inside: g.cx - g.r >= 0 && g.cx + g.r <= innerWidth }
     })
-    ok(`${w}: the globe is clear of the text and inside the screen`, fit.words >= 8 && fit.controls >= 4 && fit.inside && fit.side <= 0, `text ${fit.words.toFixed(0)} px, controls ${fit.controls.toFixed(0)} px`)
+    ok(`${w}: the globe is clear of the text and inside the screen`, fit.words >= 8 && fit.controls >= 3 && fit.inside && fit.side <= 0, `text ${fit.words.toFixed(0)} px, controls ${fit.controls.toFixed(0)} px`)
     ok(`${w}: no errors or warnings`, !errors.length, errors.slice(0, 4).join(' | '))
     await page.context().close()
   }

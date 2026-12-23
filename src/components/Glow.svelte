@@ -22,10 +22,10 @@
 
   function measure() {
     const W = section.clientWidth, h = section.clientHeight, t = words.offsetTop + words.offsetHeight, c = controls.offsetTop
-    if (W >= 900) {
+    if (getComputedStyle(words).transform !== 'none') { // text beside the globe, not above it
       const left = words.offsetLeft + words.offsetWidth
-      const r = Math.min((c - 60) / 2 - 14, (W - left) / 2 - 24)
-      disc = { cx: left + (W - left) / 2, cy: 46 + (c - 46) / 2, r }
+      const r = Math.min((c - 60) / 2 - (h < 560 ? 4 : 14), (W - left) / 2 - 24)
+      disc = { cx: left + (W - left) / 2, cy: (h < 560 ? 30 : 46) + (c - (h < 560 ? 30 : 46)) / 2, r }
     } else disc = { cx: W / 2, cy: (t + c) / 2, r: Math.min(W * 0.46, (c - t) / 2 - 18) }
     globe?.resize(W, h, disc)
   }
@@ -265,5 +265,14 @@
     .controls { left: 20px; right: 20px; bottom: 18px; }
     .month { margin-bottom: 10px; font-size: 40px; }
     .row { gap: 14px; }
+  }
+  /* A phone held sideways: text beside the globe again. */
+  @media (max-width: 899px) and (max-height: 560px) and (orientation: landscape) {
+    .glow { min-height: 330px; }
+    .words { top: 50%; right: auto; transform: translateY(-62%); width: 36vw; }
+    h2 { font-size: 22px; }
+    .words p { font-size: 14px; }
+    .controls { bottom: 8px; }
+    .month { font-size: 28px; margin-bottom: 4px; }
   }
 </style>
