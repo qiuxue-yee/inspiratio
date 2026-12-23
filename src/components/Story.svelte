@@ -98,7 +98,7 @@
     { to: 26, dec: 0, pre: '', unit: 'years, month by month' },
     { to: 5.7, dec: 1, pre: '×', unit: 'more detections, overnight' },
     null,
-    { to: 444, dec: 0, pre: '', unit: 'million detections, cleaned', suffix: 'M' },
+    { to: 444, dec: 0, pre: '', unit: 'detections after cleaning', suffix: 'M' },
     { to: 22, dec: 0, pre: '−', unit: 'error against a simple ratio', suffix: '%' },
     { to: 21.9, dec: 1, pre: '', unit: 'a usual September', suffix: '×' },
     null,
