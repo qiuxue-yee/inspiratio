@@ -23,6 +23,9 @@
   import { LUT, setPalette, anomalyColor } from '../lib/ramp'
   import { getTile, tileIndex, type Tile } from '../lib/loader'
   import { geo, countryLabels, loadPoints, loadLines } from '../lib/geo'
+  import { introGlobe } from '../lib/intro.js'
+  import { textMeasurer } from '../lib/textwidth.js'
+  import { lonCentre, lonSpan, wrapLon } from '../lib/box.js'
   import Icon from './Icon.svelte'
 
   let { world }: { world: WorldGrid } = $props()
@@ -98,7 +101,8 @@
     const vb = viewBounds()
     if (!vb) return g
     const m = 2
-    const hit = (b: number[]) => b[2] >= vb.w - m && b[0] <= vb.e + m && b[3] >= vb.s - m && b[1] <= vb.n + m
+    const over = (b: number[], turn: number) => b[2] + turn >= vb.w - m && b[0] + turn <= vb.e + m
+    const hit = (b: number[]) => b[3] >= vb.s - m && b[1] <= vb.n + m && (over(b, 0) || over(b, 360) || over(b, -360))
     return {
       land: { type: 'MultiPolygon', coordinates: g.landParts.filter((p) => hit(p.b)).map((p) => p.c) },
       borders: { type: 'MultiLineString', coordinates: g.borderParts.filter((p) => hit(p.b)).map((p) => p.c) },
@@ -173,36 +177,40 @@
   const minScale = () => Math.min(W, H) * 0.25
   function safe() {
     const i = app.insets
-    return { x0: i.left, y0: i.top, x1: W - i.right, y1: H - i.bottom }
+    // Never less than a usable frame, even while the window is being resized around the floating cards.
+    const span = (a: number, b: number, min: number) => (b - a >= min ? [a, b] : [(a + b - min) / 2, (a + b + min) / 2])
+    const [x0, x1] = span(i.left, W - i.right, 160)
+    const [y0, y1] = span(i.top, H - i.bottom, 120)
+    return { x0, y0, x1, y1 }
   }
   function target(bbox: BBox | null, proj: 'globe' | 'flat'): Cam {
     const f = safe()
     const sw = f.x1 - f.x0, sh = f.y1 - f.y0
     const pad = Math.min(sw, sh) * 0.05
     const ext: [[number, number], [number, number]] = [[f.x0 + pad, f.y0 + pad], [f.x1 - pad, f.y1 - pad]]
-    const centre = (b: BBox) => [b[0] + ((b[2] < b[0] ? b[2] + 360 : b[2]) - b[0]) / 2, (b[1] + b[3]) / 2]
+    const centre = (b: BBox) => [lonCentre(b), (b[1] + b[3]) / 2]
     let c: Cam
     if (proj === 'globe') {
       const cc = bbox ? centre(bbox) : null
       const rot: [number, number] = cc ? [-cc[0], -cc[1]] : [cam.rot[0], -18]
       const p = geoOrthographic().rotate(rot)
-      if (bbox && bbox[2] - bbox[0] < 120) p.fitExtent([[f.x0 + sw * 0.3, f.y0 + sh * 0.3], [f.x1 - sw * 0.3, f.y1 - sh * 0.3]], boxFeature(bbox))
+      if (bbox && lonSpan(bbox) < 120) p.fitExtent([[f.x0 + sw * 0.3, f.y0 + sh * 0.3], [f.x1 - sw * 0.3, f.y1 - sh * 0.3]], boxFeature(bbox))
       else p.fitExtent(ext, sphere)
       const [tx, ty] = p.translate()
       c = { t: 0, rot, scale: p.scale(), tx, ty }
     } else {
-      const small = !!bbox && bbox[2] - bbox[0] < 300
+      const small = !!bbox && lonSpan(bbox) < 300
       const rot: [number, number] = [-(small ? centre(bbox!)[0] : 10), 0]
       const p = geoEqualEarth().rotate(rot)
       if (small) {
-        const span = Math.max(bbox![2] - bbox![0], bbox![3] - bbox![1])
+        const span = Math.max(lonSpan(bbox!), bbox![3] - bbox![1])
         const k = span < 5 ? 0.3 : span < 15 ? 0.2 : 0.1
         p.fitExtent([[f.x0 + sw * k, f.y0 + sh * k], [f.x1 - sw * k, f.y1 - sh * k]], boxFeature(bbox!))
       } else p.fitExtent(ext, sphere)
       const [tx, ty] = p.translate()
       c = { t: 1, rot, scale: p.scale(), tx, ty, m: 0 }
       if (small && p.scale() * RAD > MERC_IN) {
-        const span = Math.max(bbox![2] - bbox![0], bbox![3] - bbox![1])
+        const span = Math.max(lonSpan(bbox!), bbox![3] - bbox![1])
         const k = span < 5 ? 0.3 : span < 15 ? 0.2 : 0.1
         const mp = geoMercator().rotate([rot[0], 0]).fitExtent([[f.x0 + sw * k, f.y0 + sh * k], [f.x1 - sw * k, f.y1 - sh * k]], boxFeature(bbox!))
         const [mx, my] = mp.translate()
@@ -217,10 +225,11 @@
     }
     return c
   }
+  let introDisc: { key: string; text: unknown; r: number; cx: number; cy: number } | null = null
   function introCam(): Cam {
-    const wide = W > 900
-    const r = wide ? Math.min(H * 0.43, W * 0.28) : Math.min(W * 0.4, H * 0.24)
-    return { t: 0, rot: cam.rot, scale: r, tx: wide ? W - r - Math.max(40, W * 0.06) : W * 0.5, ty: H * (wide ? 0.53 : 0.3) }
+    const key = `${W}x${H}`
+    if (!introDisc || introDisc.key !== key || introDisc.text !== app.heroText) introDisc = { key, text: app.heroText, ...introGlobe(W, H, app.heroText) }
+    return { t: 0, rot: cam.rot, scale: introDisc.r, tx: introDisc.cx, ty: introDisc.cy }
   }
   function fly(to: Cam, dur = 1500) {
     const from = { ...cam, rot: [...cam.rot] as [number, number] }
@@ -338,11 +347,14 @@
     const z = Math.max(1, Math.min(max, Math.round(Math.log2((worldPx * Math.min(q, 1.5)) / 256))))
     const n = 2 ** z
     const ts = worldPx / n
-    let w = 180, e = -180, so = 85, no = -85
+    const mid = wrapLon(-cam.rot[0])
+    let w = 540, e = -540, so = 85, no = -85
     for (const [sx, sy] of [[0, 0], [W, 0], [0, H], [W, H], [W / 2, 0], [W / 2, H]]) {
       const ll = inv([sx, sy])
       if (!ll) continue
-      w = Math.min(w, ll[0]); e = Math.max(e, ll[0]); so = Math.min(so, ll[1]); no = Math.max(no, ll[1])
+      // Longitudes counted from the middle of the view, so a view across 180° stays in one piece.
+      const lon = mid + wrapLon(ll[0] - mid)
+      w = Math.min(w, lon); e = Math.max(e, lon); so = Math.min(so, ll[1]); no = Math.max(no, ll[1])
     }
     const lat2y = (lat: number) => ((1 - Math.asinh(Math.tan(Math.max(-85, Math.min(85, lat)) * RAD)) / Math.PI) / 2) * n
     const x0 = Math.floor(((w + 180) / 360) * n) - 1, x1 = Math.floor(((e + 180) / 360) * n) + 1
@@ -418,7 +430,7 @@
     path(sphere)
     c.fillStyle = '#fbfaf7'
     c.fill()
-    if (cam.t < 1) {
+    if (cam.t < 1 && cam.scale > 0) {
       // Volume: a cool rim and a soft light from the upper left.
       const r = cam.scale
       const grad = c.createRadialGradient(cam.tx - r * 0.35, cam.ty - r * 0.4, r * 0.1, cam.tx, cam.ty, r)
@@ -708,7 +720,8 @@
     let complete = true
     const dims: [number[][], number][] = []
     for (let ty = Math.max(0, Math.floor((b.s + 90) / 10)); ty <= Math.min(17, Math.floor((b.n + 90) / 10)); ty++)
-      for (let tx = Math.max(0, Math.floor((b.w + 180) / 10)); tx <= Math.min(35, Math.floor((b.e + 180) / 10)); tx++) {
+      for (let col = Math.floor((b.w + 180) / 10); col <= Math.floor((b.e + 180) / 10); col++) {
+        const tx = ((col % 36) + 36) % 36
         const t = getTile(ty, tx, () => (dirty = true))
         if (t === undefined) {
           complete = false
@@ -821,7 +834,7 @@
       if (sel) {
         const lat = (ty * 40 + ((t.idx[i] / 40) | 0)) * 0.25 - 90 + 0.125
         const lon = (tx * 40 + (t.idx[i] % 40)) * 0.25 - 180 + 0.125
-        inside = lon >= sel[0] && lon <= sel[2] && lat >= sel[1] && lat <= sel[3]
+        inside = (sel[0] <= sel[2] ? lon >= sel[0] && lon <= sel[2] : lon >= sel[0] || lon <= sel[2]) && lat >= sel[1] && lat <= sel[3]
       }
       const r = square ? 0 : Math.min(cellPx * 0.56, 4.5) * (0.3 + 0.7 * Math.sqrt(tt)) * v * (inside ? boost : 1)
       if (med) {
@@ -837,14 +850,17 @@
     if (!(cam.t === 0 || cam.t === 1)) return null
     const inv = (pr as any).invert
     if (!inv) return null
-    let w = 180, e = -180, s = 90, n = -90, hit = 0
+    // Counted from the middle of the view: west and east may pass ±180° when the view crosses it.
+    const mid = wrapLon(-cam.rot[0])
+    let w = 540, e = -540, s = 90, n = -90, hit = 0
     for (let i = 0; i <= 8; i++)
       for (let j = 0; j <= 8; j++) {
         const ll = inv([(W * i) / 8, (H * j) / 8])
         if (!ll || !Number.isFinite(ll[0])) continue
         hit++
-        w = Math.min(w, ll[0])
-        e = Math.max(e, ll[0])
+        const lon = mid + wrapLon(ll[0] - mid)
+        w = Math.min(w, lon)
+        e = Math.max(e, lon)
         s = Math.min(s, ll[1])
         n = Math.max(n, ll[1])
       }
@@ -853,12 +869,12 @@
   }
 
   // ---------- labels ----------
-  const measure = new Map<string, number>()
-  function textW(s: string, c: CanvasRenderingContext2D = ctx) {
-    let w = measure.get(s)
-    if (w == null) measure.set(s, (w = c.measureText(s).width))
-    return w
-  }
+  let textW = textMeasurer()
+  // Widths measured before the web font arrived are wrong for it: measure again.
+  document.fonts.ready.then(() => {
+    textW = textMeasurer()
+    dirty = true
+  })
   function drawLabels(c: CanvasRenderingContext2D) {
     const f = safe()
     const boxes: number[] = []
@@ -884,7 +900,7 @@
         if (!s) continue
         const big = p.rank <= 1 || p.cap
         c.font = `${big ? 600 : 500} ${big ? 12.5 : 11.5}px ${fontFamily}`
-        const w = textW(c.font + p.name, c)
+        const w = textW(p.name, c)
         if (!free(s[0] + 6, s[1] - 8, w, 16)) continue
         c.beginPath()
         c.arc(s[0], s[1], big ? 2.8 : 2.2, 0, 6.2832)
@@ -902,6 +918,7 @@
     if (geo.ready.points && deg > 9) {
       const maxRank = deg < 20 ? 2 : deg < 50 ? 5 : 9
       c.font = `500 10.5px ${fontFamily}`
+      c.letterSpacing = '0.08em'
       let k = 0
       for (const p of geo.admin1) {
         if (p.rank > maxRank || k > 40) continue
@@ -909,21 +926,21 @@
         const s = pr([p.lon, p.lat])
         if (!s) continue
         const label = p.name.toUpperCase()
-        const w = textW('a1' + label, c) * 1.1
+        const w = textW(label, c)
         if (!free(s[0] - w / 2, s[1] - 7, w, 14)) continue
         c.lineWidth = 3
         c.strokeStyle = 'rgba(251,250,247,0.85)'
-        c.letterSpacing = '0.08em'
         c.strokeText(label, s[0] - w / 2, s[1])
         c.fillStyle = 'rgba(22,25,29,0.5)'
         c.fillText(label, s[0] - w / 2, s[1])
-        c.letterSpacing = '0px'
         k++
       }
+      c.letterSpacing = '0px'
     }
     // Countries.
     if (deg > 1.2 && deg < 60) {
       c.font = `600 ${deg > 6 ? 12 : 10.5}px ${fontFamily}`
+      c.letterSpacing = '0.12em'
       let k = 0
       for (const p of countryLabels) {
         if (k > 60) break
@@ -931,17 +948,16 @@
         const s = pr([p.lon, p.lat])
         if (!s) continue
         const label = p.name.toUpperCase()
-        const w = textW('c' + c.font + label, c) * 1.14
+        const w = textW(label, c)
         if (!free(s[0] - w / 2, s[1] - 7, w, 14)) continue
-        c.letterSpacing = '0.12em'
         c.lineWidth = 3
         c.strokeStyle = 'rgba(251,250,247,0.8)'
         c.strokeText(label, s[0] - w / 2, s[1])
         c.fillStyle = 'rgba(22,25,29,0.42)'
         c.fillText(label, s[0] - w / 2, s[1])
-        c.letterSpacing = '0px'
         k++
       }
+      c.letterSpacing = '0px'
     }
   }
 

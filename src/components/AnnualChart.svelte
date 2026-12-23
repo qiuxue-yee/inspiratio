@@ -2,6 +2,7 @@
   import { Tween } from 'svelte/motion'
   import { cubicInOut, cubicOut } from 'svelte/easing'
   import { annual } from '../lib/v2/science.js'
+  import { gapBridges } from '../lib/bridge.js'
   import { app, MONTHS, compact, fmt, touch } from '../lib/store.svelte'
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -45,6 +46,9 @@
     })
     return s
   }
+  // The direct splice has no 2012–13 value (sealed): a dashed line joins the two satellites' years, so the jump shows.
+  const bridges = $derived(gapBridges(raw, 2012 - Y0, 2013 - Y0))
+  const splice = $derived(app.mode === 'raw')
   const ticks = $derived([0.33, 0.66].map((f) => nice(tmax.current * f)))
   function nice(v: number) {
     const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v))))
@@ -93,8 +97,13 @@
     {/each}
     {#if cur >= Y0 && cur <= Y1}<line class="cur" x1={x(cur)} x2={x(cur)} y1={T} y2={H - B} />{/if}
     <g clip-path="url(#ac-draw)">
+      {#if splice}<path class="l harm" d={line(th.current, harm)} />{/if}
+      {#each bridges as [i, j]}
+        <line class="l raw join" x1={x(YEARS[i])} y1={y(tr.current[i])} x2={x(YEARS[j])} y2={y(tr.current[j])} />
+        {#if splice && raw[i]}<text class="jump" x={x(YEARS[i]) - 2} y={y((tr.current[i] + tr.current[j]) / 2) + 4} text-anchor="end">×{(raw[j]! / raw[i]!).toFixed(1)}</text>{/if}
+      {/each}
       {#if app.place.hasRaw}<path class="l raw" d={line(tr.current, raw)} />{/if}
-      <path class="l harm" d={line(th.current, harm)} />
+      {#if !splice}<path class="l harm" d={line(th.current, harm)} />{/if}
     </g>
     {#if hover != null}
       {@const i = hover - Y0}
@@ -125,6 +134,8 @@
   .l { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
   .l.harm { stroke: var(--ink); }
   .l.raw { stroke: var(--f3); }
+  .l.join { stroke-width: 1.6; stroke-dasharray: 3 3; stroke-linecap: butt; }
+  .jump { fill: var(--f4); font-size: 13px; font-weight: 600; }
   .dot.harm { fill: var(--ink); }
   .dot.raw { fill: var(--f3); }
   .key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 11.5px; color: var(--ink-3); min-height: 18px; }

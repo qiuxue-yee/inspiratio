@@ -20,24 +20,42 @@
 
   let world = $state.raw<WorldGrid | null>(null)
   let story: Story
-  let wide = $state(true)
-  let footerIn = $state(false)
+  let vw = $state(innerWidth)
+  const wide = $derived(vw >= 900)
+  // Between 900 and 1100 px the story text, the map and the cards do not fit side by side: the cards wait for the explorer.
+  const storyCards = $derived(vw >= 1100)
+  // Below 1360 px the story's timeline runs under the cards; the gap between text and cards is too short for 26 years.
+  const longBar = $derived(wide && vw < 1360 && !app.free)
+  /** Method & evidence or the footer is on screen: everything that floats steps aside. */
+  let reading = $state(false)
+  let intro: HTMLElement
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   // Keep the map's framing clear of the floating UI.
   $effect(() => {
+    app.storyCards = storyCards
+  })
+  $effect(() => {
     const free = app.free
     app.insets = wide
-      ? { left: free ? 32 : 500, right: 412, top: 84, bottom: 108 }
-      : { left: 0, right: 0, top: 64, bottom: Math.round(innerHeight * (free ? 0.56 : 0.54)) }
+      ? { left: free ? 32 : 500, right: free || storyCards ? 412 : 24, top: 84, bottom: 108 }
+      : { left: 0, right: 0, top: free ? 108 : 64, bottom: Math.round(innerHeight * (free ? 0.56 : 0.54)) }
   })
 
   onMount(() => {
     history.scrollRestoration = 'manual'
-    const mq = matchMedia('(min-width: 900px)')
-    const setWide = () => (wide = mq.matches)
-    setWide()
-    mq.addEventListener('change', setWide)
+    // Where the opening title is, so the globe can keep clear of it (layout positions, before the entrance animation).
+    const readTitle = () => {
+      app.heroText = [...intro.querySelectorAll<HTMLElement>('h1 span, p, .go')].flatMap((el) => {
+        const r = document.createRange()
+        r.selectNodeContents(el)
+        const dy = el.offsetTop - el.getBoundingClientRect().top
+        return [...r.getClientRects()].map((b) => ({ x0: b.left, x1: b.right, y0: b.top + dy, y1: b.bottom + dy }))
+      })
+    }
+    const ro = new ResizeObserver(readTitle)
+    ro.observe(intro)
+    document.fonts.ready.then(readTitle)
 
     let lenis: Lenis | null = null
     if (CAPTURE) installCapture(() => story)
@@ -53,10 +71,16 @@
     addEventListener('scroll', onScroll, { passive: true })
     onScroll()
 
-    // Floating UI steps aside when the footer arrives.
-    const fio = new IntersectionObserver(([e]) => (footerIn = e.isIntersecting), { rootMargin: '0px 0px -30% 0px' })
-    const foot = document.querySelector('footer.foot')
-    if (foot) fio.observe(foot)
+    // Floating UI steps aside as soon as Method & evidence arrives, and stays away through the footer.
+    const onScreen = new Map<Element, boolean>()
+    const aside = new IntersectionObserver(
+      (es) => {
+        for (const e of es) onScreen.set(e.target, e.isIntersecting)
+        reading = [...onScreen.values()].some(Boolean)
+      },
+      { rootMargin: '0px 0px -4% 0px' },
+    )
+    document.querySelectorAll('.method, footer.foot').forEach((el) => aside.observe(el))
 
     loadWorld().then((w) => (world = w))
     loadUnits().then(async () => {
@@ -68,11 +92,13 @@
         document.querySelector('.step.last')?.scrollIntoView({ block: 'center', behavior: 'instant' })
       }
     })
-    return () => removeEventListener('scroll', onScroll)
+    return () => (removeEventListener('scroll', onScroll), aside.disconnect(), ro.disconnect())
   })
 
   const chrome = $derived(Math.max(0, Math.min(1, (app.introP - 0.55) / 0.4)))
 </script>
+
+<svelte:window bind:innerWidth={vw} />
 
 <div class="stage" aria-label="Map">
   {#if world}<MapView {world} />{/if}
@@ -80,13 +106,13 @@
 <div class="veil" style:opacity={wide ? Math.min(1, app.introP * 1.5) * (app.free ? 0 : 1) : 0}></div>
 <div class="veil-b" style:opacity={wide || app.free ? 0 : 1}></div>
 
-<header class="top">
+<header class="top" class:story={app.introP > 0.3 && !app.free} class:reading>
   <a class="brand" href="#top" onclick={(e) => (e.preventDefault(), scrollTo({ top: 0, behavior: 'smooth' }))}>
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="4" r="2.2" fill="#f7c56f" /><circle cx="10" cy="4" r="2.8" fill="#f19a45" /><circle cx="16" cy="4" r="3.3" fill="#c0392b" /><circle cx="4" cy="10" r="2.8" fill="#f19a45" /><circle cx="10" cy="10" r="3.4" fill="#c0392b" /><circle cx="16" cy="10" r="3.6" fill="#4f1325" /><circle cx="4" cy="16" r="1.6" fill="#fbe7b1" /><circle cx="10" cy="16" r="2.4" fill="#f7c56f" /><circle cx="16" cy="16" r="3" fill="#e2662d" /></svg>
     Inspiratio
   </a>
-  <div class="mid chrome" style:--k={chrome}><PlaceSearch /></div>
-  <div class="right chrome" style:--k={chrome}>
+  <div class="mid chrome" class:away={reading} style:--k={chrome}><PlaceSearch /></div>
+  <div class="right chrome" class:free={app.free} class:away={reading} style:--k={chrome}>
     <Switch
       label="Series"
       value={app.mode}
@@ -109,25 +135,25 @@
   </div>
 </header>
 
-<aside class="cards chrome" class:free={app.free} class:away={footerIn} style:--k={chrome} aria-label="Selected place">
+<aside class="cards chrome" class:free={app.free} class:wait={!storyCards && !app.free} class:raised={longBar} class:away={reading} inert={reading} style:--k={chrome} aria-label="Selected place">
   <div class="glass"><ReadingCard /></div>
   <div class="glass"><CalendarCard /></div>
 </aside>
 
-<div class="maplegend chrome" class:away={footerIn} style:--k={chrome} style:left="{wide ? (app.free ? 32 : 500) : 12}px">
+<div class="maplegend chrome" class:away={reading} style:--k={chrome} style:left="{wide ? (app.free ? 32 : 500) : 12}px">
   <MapLegend />
 </div>
 
-<div class="timeline chrome" class:free={app.free} class:away={footerIn} style:--k={chrome} style:left="{wide ? (app.free ? 32 : 500) : 12}px">
+<div class="timeline chrome" class:free={app.free} class:long={longBar} class:away={reading} inert={reading} style:--k={chrome} style:left="{wide ? (app.free ? 32 : 500) : 12}px">
   <TimeBar />
 </div>
 
-{#if app.exploring && !app.free}
+{#if app.exploring && !app.free && !reading}
   <button class="resume" onclick={() => story.resume()}>← Back to the story</button>
 {/if}
 
 <main id="top">
-  <section class="intro" style:--p={app.introP}>
+  <section class="intro" bind:this={intro} style:--p={app.introP}>
     <h1>
       <span class="l1">Fire, counted from space.</span>
       <span class="l2">One scale, 26 years.</span>
@@ -168,6 +194,10 @@
     padding: 0 28px;
     pointer-events: none;
   }
+  /* Text that scrolls under the bar must not show through it. */
+  .top::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper); opacity: 0; transition: opacity 0.3s; }
+  .top.story::before { opacity: 1; right: auto; width: 460px; }
+  .top.reading::before { opacity: 1; right: 0; width: auto; border-bottom: 1px solid var(--rule); }
   .brand { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
   .brand svg { width: 22px; height: 22px; }
   .right { justify-self: end; display: flex; gap: 8px; }
@@ -195,6 +225,9 @@
     box-shadow: 0 1px 2px rgb(22 25 29 / 0.06), 0 16px 40px -16px rgb(22 25 29 / 0.32);
   }
   .timeline { position: fixed; right: 412px; bottom: 22px; z-index: 10; will-change: transform, opacity; }
+  .timeline.long { right: 24px; }
+  .cards.raised { bottom: 124px; }
+  .cards.wait { opacity: 0; pointer-events: none; visibility: hidden; }
   .cards { will-change: transform, opacity; }
   .veil-b { display: none; }
   .maplegend { position: fixed; bottom: 112px; z-index: 9; }
@@ -255,7 +288,10 @@
 
   @media (max-width: 899px) {
     .top { grid-template-columns: auto 1fr; padding: 0 14px; height: 60px; }
+    .top.story::before { width: auto; }
+    /* In the explorer the switches sit in a second row, right under the search field. */
     .right { display: none; }
+    .right.free { display: flex; position: absolute; top: 60px; right: 14px; }
     .mid { justify-self: end; }
     .veil-b {
       display: block;
@@ -267,6 +303,8 @@
       background: linear-gradient(0deg, rgb(246 245 241 / 0.97) 55%, rgb(246 245 241 / 0));
       transition: opacity 0.5s;
     }
+    .cards.wait { visibility: visible; }
+    .cards.raised { bottom: 92px; }
     .cards { left: 10px; right: 10px; top: auto; bottom: 92px; width: auto; max-height: 50vh; opacity: 0; pointer-events: none; transform: translateY(30px); transition: opacity 0.5s var(--ease), transform 0.6s var(--ease); }
     .cards.free { opacity: 1; pointer-events: auto; transform: none; }
     .timeline { right: 10px; left: 10px !important; bottom: 10px; opacity: 0; pointer-events: none; transition: opacity 0.5s; }
@@ -274,6 +312,7 @@
     .intro { padding: 0 20px 12vh; }
     h1 { font-size: 46px; max-width: none; }
   }
+  @media (max-width: 479px) { .right :global(.layers) { display: none; } }
   @media (prefers-reduced-motion: reduce) {
     h1 span, .intro p, .go, .cue { animation: none; }
   }

@@ -33,8 +33,17 @@ async function region(u: Unit) {
 
 type Tile = { idx: Uint16Array; harm: Uint8Array; raw: Uint16Array; n: number; T: number }
 const tiles = new Map<string, Tile>()
+let known: Promise<Set<string> | null> | null = null
+/** Names of the tiles that exist, or null if the index cannot be read (then every tile is tried). */
+const tileNames = () =>
+  (known ??= fetch(BASE + 'tiles/index.json')
+    .then((r) => r.json())
+    .then((j) => new Set<string>(j.tiles.map((t: { ty: number; tx: number }) => `${t.ty}_${t.tx}`)))
+    .catch(() => null))
 async function tile(ty: number, tx: number): Promise<Tile | null> {
   const key = `${ty}_${tx}`
+  const names = await tileNames()
+  if (names && !names.has(key)) return null
   if (tiles.has(key)) return tiles.get(key)!
   const r = await fetch(BASE + `tiles/${key}.bin.gz`)
   if (!r.ok) return null

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  const REPO = 'https://github.com/team-inspiratio/inspiratio-space-apps-2026'
+  import { LINKS } from '../lib/links.js'
 
   // Blind test error per region (MALE, lower is better). Source: reports/final-test.md, section 2.
   const regions = [
@@ -67,6 +67,8 @@
     <div class="col">
       <h3>Limits, plainly</h3>
       <ul class="limits">
+        <li><b>The 22% is a regional result.</b> It is the blind test on the three training regions, 2012–13. It is not a score for the whole world.</li>
+        <li><b>The published global model has no blind test.</b> It is the same method, refitted on all 14 world regions. On the validation years its error is 14% below the simple ratio overall (0.534 against 0.619). In 4 of the 14 regions it is worse: Central America, Equatorial Asia, and northern and southern South America (CEAM, EQAS, NHSA, SHSA).</li>
         <li><b>New ecosystems are harder.</b> Boreal forest (Central Siberia) has the largest errors; boreal and Middle East regions are flagged as low confidence.</li>
         <li><b>Early months are rougher.</b> Nov 2000 – Sep 2002 rely on Terra alone.</li>
         <li><b>Recent months may change.</b> Near-real-time VIIRS from Aug 2026 will be revised by NASA.</li>
@@ -74,9 +76,11 @@
         <li><b>Detections, not fires.</b> Values count satellite fire detections, not fire events, burned area or danger.</li>
       </ul>
       <p class="links">
-        <a href="{REPO}/blob/main/reports/final-test.md" target="_blank" rel="noreferrer">Final test report</a>
-        <a href="{REPO}/blob/main/reports/validation.md" target="_blank" rel="noreferrer">Validation report</a>
-        <a href="{REPO}/blob/main/docs/data-card.md" target="_blank" rel="noreferrer">Data card</a>
+        <a href={LINKS.finalTest} target="_blank" rel="noreferrer">Final test report</a>
+        <a href={LINKS.validation} target="_blank" rel="noreferrer">Validation report</a>
+        <a href={LINKS.globalScores} target="_blank" rel="noreferrer">Global scores</a>
+        <a href={LINKS.preregistration} target="_blank" rel="noreferrer">Test plan, written first</a>
+        <a href={LINKS.dataCard} target="_blank" rel="noreferrer">Data card</a>
       </p>
     </div>
   </div>

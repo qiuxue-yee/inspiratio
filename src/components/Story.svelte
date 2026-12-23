@@ -107,7 +107,7 @@
 
   let els: HTMLElement[] = []
   let active = $state(-1)
-  let narrow = $state(false)
+  let narrow = false
 
   // A step only plays once the reader settles on it; fast scrolling skips the ones in between.
   let pendingStep: ReturnType<typeof setTimeout> | undefined
@@ -239,14 +239,14 @@
   <section class="step" bind:this={els[3]} data-i="3" class:on={active === 3}>
     {@render number(3)}
     <h2>Learning the conversion</h2>
-    <p class="fade-in">Both satellites have flown together since 2012. We paired them cell by cell and trained LightGBM to turn MODIS counts into VIIRS counts. The Model tab on the right shows it at work: grey is what MODIS saw, blue is the model's VIIRS-scale estimate, black is what VIIRS saw.</p>
+    <p class="fade-in">Both satellites have flown together since 2012. We paired them cell by cell and trained LightGBM to turn MODIS counts into VIIRS counts. {app.storyCards ? 'The Model tab on the right shows it at work' : 'The Model tab in the explorer, further down, shows it at work'}: grey is what MODIS saw, blue is the model's VIIRS-scale estimate, black is what VIIRS saw.</p>
     <div class="fade-in"><ScoresFigure play={active === 3} /></div>
   </section>
 
   <section class="step" bind:this={els[4]} data-i="4" class:on={active === 4}>
     {@render number(4)}
     <h2>Two sealed years, one exam</h2>
-    <p class="fade-in">2012 and 2013 stayed locked until the model was frozen. Then a cloud grader scored it, once.</p>
+    <p class="fade-in">2012 and 2013 stayed locked until the model was frozen. Then a cloud grader scored it, once. The 22% is for the three training regions, not the whole world.</p>
     <div class="fade-in"><ExamFigure play={active === 4} /></div>
   </section>
 
@@ -278,7 +278,7 @@
   .step.on { opacity: 1; }
   .step > * { pointer-events: auto; }
   .step.last { min-height: 150vh; justify-content: flex-start; padding-top: 42vh; }
-  .free .step.last { opacity: 0; transition: opacity 0.5s; }
+  .free .step { opacity: 0; transition: opacity 0.5s; }
   h2 { font-size: 40px; line-height: 1.04; letter-spacing: -0.03em; font-weight: 500; }
   p { font-size: 17px; line-height: 1.5; color: var(--ink-2); max-width: 36ch; }
   .big { display: grid; gap: 4px; margin-bottom: 6px; color: var(--ink); }

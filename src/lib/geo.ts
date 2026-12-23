@@ -1,5 +1,6 @@
 // Reference map layers: country, state/province and city names; state lines, rivers and lakes.
 // Natural Earth (public domain), preprocessed into public/geo/*.json. Loaded lazily.
+import { describeBox } from './box.js'
 import { feature } from 'topojson-client'
 import { geoArea, geoCentroid } from 'd3'
 import countries from 'world-atlas/countries-110m.json'
@@ -73,14 +74,5 @@ export function loadLines() {
 /** A short "where is this" for a box, e.g. "Georgia & South Carolina, United States". */
 export function describe(b: [number, number, number, number]): string {
   if (!geo.ready.points) return ''
-  const [w, s, e, n] = b
-  const inside = geo.admin1.filter((p) => p.lon >= w && p.lon <= e && p.lat >= s && p.lat <= n)
-  const cx = (w + e) / 2, cy = (s + n) / 2
-  const pick = inside.length
-    ? inside.sort((a, b) => a.rank - b.rank || Math.hypot(a.lon - cx, a.lat - cy) - Math.hypot(b.lon - cx, b.lat - cy)).slice(0, 2)
-    : [...geo.admin1].sort((a, b) => Math.hypot(a.lon - cx, a.lat - cy) - Math.hypot(b.lon - cx, b.lat - cy)).slice(0, 1)
-  if (!pick.length) return ''
-  const countries = [...new Set(pick.map((p) => p.country).filter(Boolean))]
-  const names = pick.length === 2 && pick[0].country === pick[1].country ? `${pick[0].name} & ${pick[1].name}` : pick[0].name
-  return `${inside.length ? '' : 'near '}${names}${countries.length ? ', ' + countries.join(' / ') : ''}`
+  return describeBox(b, geo.admin1)
 }

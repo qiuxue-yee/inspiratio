@@ -117,8 +117,7 @@
 </div>
 
 <style>
-  .search { position: relative; width: min(380px, 42vw); }
-  @media (max-width: 899px) { .search { width: min(260px, 64vw); } .field { height: 38px; } }
+  .search { position: relative; width: min(380px, 42vw, 100vw - 590px); }
   .field {
     display: flex;
     align-items: center;
@@ -134,6 +133,7 @@
   .open .field, .field:focus-within { background: #fff; box-shadow: 0 0 0 2px var(--blue), 0 12px 32px -10px rgb(11 61 145 / 0.35); }
   input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 14px; color: var(--ink); }
   input::placeholder { color: var(--ink-2); }
+  input { text-overflow: ellipsis; }
   .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--rule); border-top-color: var(--blue); animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .menu {
@@ -176,4 +176,9 @@
   .coords input { height: 34px; padding: 0 10px; border-radius: 8px; background: var(--paper); font-size: 14px; }
   .go { grid-column: 1 / -1; height: 36px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-size: 14px; cursor: pointer; }
   .err { grid-column: 1 / -1; color: #b3261e; font-size: 12px; }
+  @media (max-width: 899px) {
+    .search { width: min(260px, 100vw - 168px); }
+    .field { height: 38px; }
+    .menu { left: auto; width: min(380px, 100vw - 28px); }
+  }
 </style>

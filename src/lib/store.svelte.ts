@@ -3,6 +3,8 @@
 import { catalog, names } from './v2/data.js'
 import { ask } from './loader'
 import world from '../data/world.json'
+import { asOf, lastMonth } from './cutoff.js'
+import { exampleFor } from './box.js'
 
 export type Point = {
   month: string
@@ -40,10 +42,11 @@ export const plain = <T extends object>(o: T): T => Object.setPrototypeOf(o, Pla
 
 export const MONTHS: string[] = world.months
 export const LAST = MONTHS.length - 1
-export const AS_OF = new Date().toISOString().slice(0, 10)
+/** The data are complete through this month; readings are judged as of the day after it ends. */
+export const DATA_THROUGH = lastMonth(MONTHS)
+export const AS_OF = asOf(MONTHS)
 export const LOW_CONFIDENCE = new Set(['BOAS', 'BONA', 'MIDE', 'north_australia', 'central_siberia', 'indo_gangetic'])
 export const HOLDOUT = new Set(['north_australia', 'central_siberia', 'indo_gangetic'])
-export const CHONGQING: [number, number, number, number] = [106, 29, 108, 30.5]
 /** A few reference places drawn on the map when zoomed in. */
 export const LABELS = [
   { name: 'Chongqing', lon: 106.55, lat: 29.56 },
@@ -110,6 +113,8 @@ export const app = $state({
   highlight: { sealed: false, sources: false, seam: false, cell: '' as string },
   step: 0,
   free: false,
+  /** The place cards are on screen during the story (they always are in the explorer). */
+  storyCards: true,
   /** Set when the reader operates the tool; the story then leaves the current step alone. */
   touched: false,
   /** True while jumping to the explorer, so steps passed on the way are not applied. */
@@ -117,6 +122,8 @@ export const app = $state({
   units: [] as Unit[],
   /** 0 = opening screen, 1 = tool in place. Drives the opening camera and the chrome. */
   introP: 0,
+  /** Text boxes of the opening title, which the globe keeps clear of. */
+  heroText: [] as { x0: number; y0: number; x1: number; y1: number }[],
   /** Screen space the map should keep clear of floating UI, in px. */
   insets: { left: 24, right: 24, top: 76, bottom: 110 },
   /** Optional play range: stop when the month reaches `to`. */
@@ -234,7 +241,7 @@ export async function selectBox(bbox: [number, number, number, number], month?: 
     app.place = plain({
       id: `box:${bbox.join(',')}`,
       kind: 'box',
-      label: name ?? (sameBox(bbox, CHONGQING) ? 'Chongqing area' : 'Custom area'),
+      label: name ?? exampleFor(bbox, EXAMPLES)?.name ?? 'Custom area',
       sub: `${deg(w, 'E', 'W')}–${deg(e, 'E', 'W')}, ${deg(s, 'N', 'S')}–${deg(n, 'N', 'S')} · ${fmt(r.cellCount)} cells`,
       bbox,
       series: r.series,
@@ -253,8 +260,6 @@ export async function selectBox(bbox: [number, number, number, number], month?: 
     }
   }
 }
-
-const sameBox = (a: number[], b: number[]) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6)
 
 /** Shareable state in the URL hash. */
 export function hashState() {

@@ -64,6 +64,7 @@
     border: 0;
     background: transparent;
     border-radius: 999px;
+    white-space: nowrap;
     font-size: 13px;
     color: var(--ink-2);
     cursor: pointer;

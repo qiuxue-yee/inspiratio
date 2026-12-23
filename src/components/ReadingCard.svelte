@@ -93,11 +93,11 @@
     <p class="how">
       {#if p.source.startsWith('model')}
         <span class="tag est">Model estimate</span>
-        {#if p.modis != null}MODIS saw <b>{fmt(p.modis)}</b>; converted to the VIIRS scale{#if p.modis > 0} (×{(p.value! / p.modis).toFixed(1)}){/if}.{:else}converted from MODIS to the VIIRS scale.{/if}
-        {#if p.source === 'model_terra_bridge'} Terra only, lower confidence.{/if}
+        {#if p.modis != null}MODIS saw <b>{fmt(p.modis)}</b>; converted to the VIIRS scale{#if p.modis > 0}{' '}(×{(p.value! / p.modis).toFixed(1)}){/if}.{:else}converted from MODIS to the VIIRS scale.{/if}
+        {#if p.source === 'model_terra_bridge'}{' '}Terra only, lower confidence.{/if}
       {:else if p.source === 'snpp'}
         <span class="tag obs">Observed</span>
-        VIIRS S-NPP saw this directly{#if p.modis != null}; MODIS saw <b>{fmt(p.modis)}</b>{#if p.modis > 0} (×{(p.value! / p.modis).toFixed(1)}){/if}{/if}.
+        VIIRS S-NPP saw this directly{#if p.modis != null}; MODIS saw <b>{fmt(p.modis)}</b>{#if p.modis > 0}{' '}(×{(p.value! / p.modis).toFixed(1)}){/if}{/if}.
       {:else if p.source === 'noaa20_scaled'}
         <span class="tag obs">Observed</span>
         VIIRS NOAA-20, scaled to S-NPP after S-NPP went quiet.
@@ -125,7 +125,7 @@
       VIIRS-equivalent fire detections in this area for the month ({sourceLabel[p.source as keyof typeof sourceLabel] ?? p.source}{p.nrt ? ', preliminary' : ''}).
       {#if p.lo != null && p.hi != null}Rough range {fmt(p.lo)}–{fmt(p.hi)}.{/if}
       {#if a.n_ref}Compared with the median of the same month in {a.n_ref} earlier years (dots).{/if}
-      {#if app.place.lowConfidence} Low confidence: this area includes ecosystems or latitudes the model did not train on.{/if}
+      {#if app.place.lowConfidence}{' '}Low confidence: this area includes ecosystems or latitudes the model did not train on.{/if}
     </p>
     <div class="base">
       <span>Compare with</span>

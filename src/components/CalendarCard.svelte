@@ -1,6 +1,7 @@
 <script lang="ts">
   import { csv } from '../lib/v2/science.js'
   import { app, MONTHS, hashState, fmt } from '../lib/store.svelte'
+  import { lonCentre, lonSpan } from '../lib/box.js'
   import { ramp, logRange, ZERO } from '../lib/ramp'
   import Calendar from './Calendar.svelte'
   import AnnualChart from './AnnualChart.svelte'
@@ -8,6 +9,7 @@
   import Switch from './Switch.svelte'
   import Icon from './Icon.svelte'
 
+  type Box = [number, number, number, number]
   let menu = $state(false)
   let copied = $state(false)
   const slug = $derived(app.place.label.toLowerCase().replace(/[^a-z0-9]+/g, '-'))
@@ -53,8 +55,8 @@
     const m = MONTHS[app.month]
     const [y, mo] = m.split('-').map(Number)
     const last = new Date(Date.UTC(y, mo, 0)).getUTCDate()
-    const cx = ((b[0] + b[2]) / 2).toFixed(2), cy = ((b[1] + b[3]) / 2).toFixed(2)
-    const zoom = Math.max(2, Math.min(10, Math.round(Math.log2(360 / Math.max(0.5, b[2] - b[0])) + 1)))
+    const cx = lonCentre(b as Box).toFixed(2), cy = ((b[1] + b[3]) / 2).toFixed(2)
+    const zoom = Math.max(2, Math.min(10, Math.round(Math.log2(360 / Math.max(0.5, lonSpan(b as Box))) + 1)))
     return `https://firms.modaps.eosdis.nasa.gov/map/#d:${m}-01..${m}-${String(last).padStart(2, '0')};@${cx},${cy},${zoom}.0z`
   })
   function downloadPng() {
@@ -111,6 +113,24 @@
     copied = true
     setTimeout(() => ((copied = false), (menu = false)), 1200)
   }
+  /** Show the menu above everything: the scrolling card panel would cut it off. */
+  function float(el: HTMLElement) {
+    const btn = el.parentElement!.querySelector('button')!
+    const place = () => {
+      const b = btn.getBoundingClientRect()
+      el.style.left = Math.max(10, b.right - el.offsetWidth) + 'px'
+      el.style.top = Math.max(10, Math.min(b.bottom + 6, innerHeight - el.offsetHeight - 10)) + 'px'
+    }
+    if (el.showPopover) {
+      el.popover = 'manual'
+      el.showPopover()
+      el.classList.add('float')
+      place()
+    }
+    addEventListener('scroll', place, true)
+    addEventListener('resize', place)
+    return { destroy: () => (removeEventListener('scroll', place, true), removeEventListener('resize', place)) }
+  }
 </script>
 
 <svelte:window onpointerdown={(e) => menu && !(e.target as HTMLElement).closest('.dl') && (menu = false)} />
@@ -130,7 +150,7 @@
     <div class="dl">
       <button class="icon-btn" aria-label="Download or share" aria-expanded={menu} onclick={() => (menu = !menu)}><Icon name="download" /></button>
       {#if menu}
-        <div class="menu">
+        <div class="menu" use:float>
           <p class="h">{r0 === 0 && r1 === MONTHS.length - 1 ? 'All months' : `${MONTHS[r0]} to ${MONTHS[r1]}`}</p>
           <button onclick={downloadCsv}><Icon name="download" size={15} /> Monthly CSV</button>
           <button onclick={downloadCells} disabled={!app.place.cells || cellRows > CELL_LIMIT} title={!app.place.cells ? 'Choose a region or draw an area first' : cellRows > CELL_LIMIT ? 'Too large: narrow the date range' : ''}>
@@ -169,6 +189,7 @@
     box-shadow: 0 18px 44px -16px rgb(22 25 29 / 0.4);
     animation: drop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .menu:global(.float) { position: fixed; inset: auto; margin: 0; border: 0; color: var(--ink); overflow: visible; }
   @keyframes drop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
   .menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; font-size: 13.5px; text-align: left; cursor: pointer; }
   .menu button:hover, .menu a:hover { background: var(--blue-2); color: var(--blue); }
