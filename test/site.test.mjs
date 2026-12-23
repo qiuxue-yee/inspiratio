@@ -82,3 +82,10 @@ test('the tile index lists exactly the tiles that exist', () => {
 test('no path from the build machine is published', () => {
   assert.doesNotMatch(read('public/data/global-v1/ready.json'), /[A-Z]:[\\/]/)
 })
+test('the social preview image exists at the size the page promises', () => {
+  const html = read('index.html')
+  const img = html.match(/og:image" content="https:\/\/qiuxue-yee\.github\.io\/inspiratio\/([^"]+)"/)[1]
+  const png = fs.readFileSync(new URL('public/' + img, root))
+  assert.equal(png.readUInt32BE(16), +html.match(/og:image:width" content="(\d+)"/)[1])
+  assert.equal(png.readUInt32BE(20), +html.match(/og:image:height" content="(\d+)"/)[1])
+})

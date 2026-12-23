@@ -50,6 +50,8 @@ const measure = () => {
     headerBg: getComputedStyle(document.querySelector('header.top')).backgroundColor,
     headerFill: +getComputedStyle(document.querySelector('header.top'), '::before').opacity || 0,
     switchText: text('.top [role=radio] span:not(:has(svg))').filter((t) => t.w > 24),
+    thumbs: [...document.querySelectorAll('.switch')].filter(seen).every((s) => s.querySelector('.thumb').getBoundingClientRect().width > 20),
+    zoom: get('.zoom'),
     harm: [...document.querySelectorAll('[role=radio]')].some((b) => b.textContent.includes('Direct splice') && seen(b)),
     method: get('.method'),
   }
@@ -63,9 +65,10 @@ const globe = () => {
   const g = cv.getContext('2d', { willReadFrequently: true })
   const d = g.getImageData(0, 0, cv.width, cv.height).data
   // Columns and rows with plenty of ink, so stray labels outside the disc do not count.
+  const ink = (i) => d[i + 3] > 200 && !(d[i] === 246 && d[i + 1] === 245 && d[i + 2] === 241)
   const cols = new Uint32Array(cv.width), rows = new Uint32Array(cv.height)
   for (let y = 0; y < cv.height; y++)
-    for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 200) (cols[x]++, rows[y]++)
+    for (let x = 0; x < cv.width; x++) if (ink((y * cv.width + x) * 4)) (cols[x]++, rows[y]++)
   const x0 = cols.findIndex((n) => n > 40), x1 = cols.findLastIndex((n) => n > 40)
   const y0 = rows.findIndex((n) => n > 40), y1 = rows.findLastIndex((n) => n > 40)
   return { cx: (x0 + x1) / 2 / k, cy: (y0 + y1) / 2 / k, r: Math.max(x1 - x0, y1 - y0) / 2 / k }
@@ -111,6 +114,8 @@ async function run([w, h]) {
       ok(`${name}: timeline inside the screen`, !m.timeline || (m.timeline.x0 >= 0 && m.timeline.x1 <= w))
       ok(`${name}: search inside the screen`, !m.search || (m.search.x0 >= 8 && m.search.x1 <= w - 8), m.search ? `${m.search.x0.toFixed(0)}–${m.search.x1.toFixed(0)}` : '')
       ok(`${name}: series switch on one line`, m.switchText.every((t) => t.h < 24) && new Set(m.switchText.map((t) => Math.round(t.y0))).size <= 1)
+      ok(`${name}: chosen option marked on every switch`, m.thumbs)
+      if (last) ok('map: zoom buttons clear of the cards', !hit(m.zoom, m.cards))
       if (last) ok('map: Harmonized / Direct splice within reach', m.harm)
     }
     // The download menu must be whole and on screen.

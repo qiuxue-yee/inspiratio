@@ -54,7 +54,7 @@
       <p class="small muted">
         The data pipeline, models, validation and this site were written with AI coding assistants (Claude Code), under human
         review. People chose the holdout regions, reviewed the grading code before it was frozen, and triggered the one-time blind
-        test. Every AI-assisted commit is marked in the repository. Details: docs/ai-usage.md.
+        test. Every AI-assisted commit is marked in the repository. <a href={LINKS.aiUsage} target="_blank" rel="noreferrer">Details</a>.
       </p>
       <h2 class="team">Team Inspiratio</h2>
       <p class="small muted">NASA Space Apps Challenge 2026. The data run through {monthName(DATA_THROUGH, true)}.</p>

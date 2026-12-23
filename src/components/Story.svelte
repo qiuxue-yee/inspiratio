@@ -288,7 +288,7 @@
   .tag { font-size: 12.5px; color: var(--ink-3); }
   @media (max-width: 899px) {
     .step { min-height: 85vh; padding: 0 20px 6vh; width: 100%; justify-content: flex-end; }
-    .step.last { min-height: 85vh; padding-top: 0; }
+    .step.last { min-height: 135vh; padding-top: 0; }
     h2 { font-size: 28px; }
     p { font-size: 15.5px; }
     .big .n { font-size: 56px; }

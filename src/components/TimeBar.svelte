@@ -4,6 +4,7 @@
   import Icon from './Icon.svelte'
 
   // The timeline is itself a chart of the place in view (one bar per month), with a date range on it.
+  let { compact = false }: { compact?: boolean } = $props()
   let w = $state(700)
   const H = 34
   let cv: HTMLCanvasElement
@@ -134,7 +135,7 @@
       {#each ticks as t}<span style:transform="translateX({x(t)}px)">{MONTHS[t].slice(0, 4)}</span>{/each}
     </div>
   </div>
-  <div class="range">
+  <div class="range" class:compact>
     <button class="rl" class:set={!full} onclick={() => (presets = !presets)} aria-expanded={presets}>{rangeLabel}</button>
     {#if presets}
       <div class="menu">
@@ -189,6 +190,7 @@
   .ticks { position: absolute; left: 0; top: 41px; width: 100%; height: 12px; font-size: 10.5px; color: var(--ink-3); pointer-events: none; }
   .ticks span { position: absolute; left: 6px; top: 0; }
   .range { position: relative; flex: none; }
+  .range.compact { display: none; }
   .rl { height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--paper); font-size: 12.5px; font-weight: 500; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
   .rl.set { background: var(--blue-2); color: var(--blue); }
   .menu { position: absolute; right: 0; bottom: 40px; width: 230px; padding: 6px; border-radius: 14px; background: #fff; box-shadow: 0 18px 44px -16px rgb(22 25 29 / 0.4); animation: up 0.25s var(--ease); z-index: 3; }

@@ -878,11 +878,13 @@
   function drawLabels(c: CanvasRenderingContext2D) {
     const f = safe()
     const boxes: number[] = []
+    // On world views names stay few and well apart, so they never bury the fires.
+    const px = deg < 7 ? 60 : 3, py = deg < 7 ? 18 : 2
     const vis = visibleTest()
     const free = (x: number, y: number, w: number, h: number) => {
       if (x < f.x0 || y < f.y0 || x + w > f.x1 || y + h > f.y1) return false
       for (let i = 0; i < boxes.length; i += 4) if (x < boxes[i] + boxes[i + 2] && x + w > boxes[i] && y < boxes[i + 1] + boxes[i + 3] && y + h > boxes[i + 1]) return false
-      boxes.push(x - 3, y - 2, w + 6, h + 4)
+      boxes.push(x - px, y - py, w + 2 * px, h + 2 * py)
       return true
     }
     c.lineJoin = 'round'
@@ -944,6 +946,8 @@
       let k = 0
       for (const p of countryLabels) {
         if (k > 60) break
+        // Sorted by size: on world views only countries above about 160,000 km² are named.
+        if (deg < 7 && p.rank > -0.004) break
         if (!vis(p.lat, p.lon)) continue
         const s = pr([p.lon, p.lat])
         if (!s) continue
@@ -966,6 +970,8 @@
   let labelFade = 0
   let wasFast = false
   function labelsLayer() {
+    // The opening globe is a picture beside the title: names start with the story.
+    if (!userCam && app.introP < 0.6) return
     if (fast || (moving && slowMachine)) {
       wasFast = true
       return
@@ -1110,11 +1116,13 @@
       c.textAlign = 'left'
       c.fillStyle = '#4a4f57'
       c.font = `500 12px ${fontFamily}`
-      c.fillText('MODIS (Aqua) detections, one cell, one month', box.x, box.y + box.h + 36)
+      const long = 'MODIS (Aqua) detections, one cell, one month'
+      c.fillText(box.x + c.measureText(long).width <= safe().x1 ? long : 'MODIS (Aqua) detections', box.x, box.y + box.h + 36)
       c.save()
       c.translate(box.x - 40, box.y + box.h)
       c.rotate(-Math.PI / 2)
-      c.fillText('VIIRS (S-NPP), same cell and month', 0, 0)
+      const tall = 'VIIRS (S-NPP), same cell and month'
+      c.fillText(c.measureText(tall).width <= box.h + 40 ? tall : 'VIIRS (S-NPP)', 0, 0)
       c.restore()
       c.setLineDash([4, 4])
       c.strokeStyle = 'rgba(22,25,29,0.35)'
@@ -1535,7 +1543,10 @@
         lastMove = t
         dirty = true
       }
+      const wasMoving = moving
       moving = t - lastMove < 160
+      // Motion just ended: draw once more with borders, fine coastlines and names.
+      if (wasMoving && !moving) dirty = true
       fast = t - lastFast < 160
       // Slow auto-spin keeps full resolution; fast motion renders at 1x, then sharpens when it stops.
       // Fast motion renders on the light layer and is scaled up; it sharpens when motion stops.
@@ -1646,5 +1657,7 @@
   @keyframes fadein { from { opacity: 0; } }
   .zoom { position: absolute; display: grid; gap: 6px; opacity: 0; transform: translateY(8px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); pointer-events: none; z-index: 5; }
   .zoom.show { opacity: 1; transform: none; pointer-events: auto; }
+  /* Clear of the place cards, which take the lower half of a phone. */
+  @media (max-width: 899px) { .zoom { margin-bottom: calc(90px - 6vh); } }
   .round { border-radius: 50%; border: 0; background: #fff; box-shadow: 0 4px 14px -4px rgb(22 25 29 / 0.25); width: 34px; height: 34px; }
 </style>

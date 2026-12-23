@@ -145,7 +145,7 @@
 </div>
 
 <div class="timeline chrome" class:free={app.free} class:long={longBar} class:away={reading} inert={reading} style:--k={chrome} style:left="{wide ? (app.free ? 32 : 500) : 12}px">
-  <TimeBar />
+  <TimeBar compact={longBar && vw < 1000} />
 </div>
 
 {#if app.exploring && !app.free && !reading}
@@ -196,8 +196,8 @@
   }
   /* Text that scrolls under the bar must not show through it. */
   .top::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper); opacity: 0; transition: opacity 0.3s; }
-  .top.story::before { opacity: 1; right: auto; width: 460px; }
-  .top.reading::before { opacity: 1; right: 0; width: auto; border-bottom: 1px solid var(--rule); }
+  .top.story::before { opacity: 1; right: auto; width: 620px; background: linear-gradient(90deg, var(--paper) 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .top.reading::before { opacity: 1; border-bottom: 1px solid var(--rule); }
   .brand { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
   .brand svg { width: 22px; height: 22px; }
   .right { justify-self: end; display: flex; gap: 8px; }
@@ -288,7 +288,7 @@
 
   @media (max-width: 899px) {
     .top { grid-template-columns: auto 1fr; padding: 0 14px; height: 60px; }
-    .top.story::before { width: auto; }
+    .top.story::before { right: 0; width: auto; background: var(--paper); }
     /* In the explorer the switches sit in a second row, right under the search field. */
     .right { display: none; }
     .right.free { display: flex; position: absolute; top: 60px; right: 14px; }

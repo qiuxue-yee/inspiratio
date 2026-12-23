@@ -11,14 +11,21 @@
 
   let btns: HTMLButtonElement[] = $state([])
   let thumb = $state({ x: 0, w: 0 })
-  $effect(() => {
-    const i = options.findIndex((o) => o.value === value)
-    const b = btns[i]
+  let root: HTMLElement
+  const fit = () => {
+    const b = btns[options.findIndex((o) => o.value === value)]
     if (b) thumb = { x: b.offsetLeft, w: b.offsetWidth }
+  }
+  $effect(fit)
+  // Measured again when the switch is first shown or the font arrives; a hidden switch measures 0.
+  $effect(() => {
+    const ro = new ResizeObserver(fit)
+    ro.observe(root)
+    return () => ro.disconnect()
   })
 </script>
 
-<div class="switch" role="radiogroup" aria-label={label}>
+<div class="switch" bind:this={root} role="radiogroup" aria-label={label}>
   <span class="thumb" style:transform="translateX({thumb.x}px)" style:width="{thumb.w}px"></span>
   {#each options as o, i}
     <button

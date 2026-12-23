@@ -8,5 +8,6 @@ export const LINKS = {
   validation: file('reports/validation.md'),
   globalScores: file('reports/global-scores.md'),
   dataCard: file('docs/data-card.md'),
+  aiUsage: file('docs/ai-usage.md'),
   preregistration: file('docs/preregistration.md'),
 }
