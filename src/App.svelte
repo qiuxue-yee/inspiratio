@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import Lenis from 'lenis'
+  import Film from './components/Film.svelte'
   import { gsap } from 'gsap'
   import { app, loadUnits, restoreHash, frame, touch, prefetch } from './lib/store.svelte'
   import { loadWorld, type WorldGrid } from './lib/worlddata'
@@ -21,6 +22,7 @@
 
   let world = $state.raw<WorldGrid | null>(null)
   let story: Story
+  let film: Film
   let vw = $state(innerWidth)
   const wide = $derived(vw >= 900)
   // Between 900 and 1100 px the story text, the map and the cards do not fit side by side: the cards wait for the explorer.
@@ -49,7 +51,7 @@
     history.scrollRestoration = 'manual'
     // Where the opening title is, so the globe can keep clear of it (layout positions, before the entrance animation).
     const readTitle = () => {
-      app.heroText = [...intro.querySelectorAll<HTMLElement>('h1 span, p, .go')].flatMap((el) => {
+      app.heroText = [...intro.querySelectorAll<HTMLElement>('h1 span, p, .go, .watch')].flatMap((el) => {
         const r = document.createRange()
         r.selectNodeContents(el)
         const dy = el.offsetTop - el.getBoundingClientRect().top
@@ -162,12 +164,16 @@
       <span class="l2">One scale, 26 years.</span>
     </h1>
     <p>A monthly record of satellite fire detections for any place on Earth, November 2000 to October 2026.</p>
-    <button class="go" onclick={() => story.skip()}>Go straight to the explorer</button>
+    <div class="acts">
+      <button class="go" onclick={() => story.skip()}>Go straight to the explorer</button>
+      <button class="watch" onclick={() => film.show()}>Watch the film</button>
+    </div>
     <span class="cue" aria-hidden="true"></span>
   </section>
   <Story bind:this={story} />
 </main>
 
+<Film bind:this={film} />
 <Glow {world} bind:night />
 
 <Method />
@@ -276,8 +282,10 @@
   h1 .l1 { animation: rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; }
   h1 .l2 { color: var(--ink-3); animation: rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both; }
   .intro p { max-width: 34ch; font-size: 18px; color: var(--ink-2); animation: rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both; }
+  .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+  .watch { height: 40px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; animation: rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both; }
+  .watch:hover { color: var(--blue); }
   .go {
-    align-self: flex-start;
     height: 40px;
     padding: 0 18px;
     border: 0;
@@ -323,6 +331,6 @@
   }
   @media (max-width: 479px) { .right :global(.layers) { display: none; } }
   @media (prefers-reduced-motion: reduce) {
-    h1 span, .intro p, .go, .cue { animation: none; }
+    h1 span, .intro p, .go, .watch, .cue { animation: none; }
   }
 </style>

@@ -4,16 +4,19 @@
 
 [打开网站](https://qiuxue-yee.github.io/inspiratio/) · [下载数据](#下载数据) · [English](README.md)
 
-<!-- FILM LOOP: 宣传片的循环片段做好后，替换下面这张图。 -->
-![非洲南部每月的火点数。把 MODIS 的记录直接接上 VIIRS，2012 年的数字会突然变成约五倍。](reports/figures/d1-1-problem.png)
+[![宣传片片段：直接接起来的话，2011 到 2014 年火点数跳了近六倍](docs/images/film-loop.webp)](https://qiuxue-yee.github.io/inspiratio/film/inspiratio.mp4)
 
-*非洲南部，对数坐标。实线是把旧传感器直接接到新传感器上，没有任何修正。虚线是旧传感器在 2012 年以后的继续记录：火没有变，变的是传感器。*
+*把两份记录直接接起来，火点数会跳近六倍。地球没有着火，是相机变清楚了。[看宣传片](https://qiuxue-yee.github.io/inspiratio/film/inspiratio.mp4)（1 分钟，英文）。*
 
 ## 要解决的问题
 
 NASA 从 2000 年开始在太空数火点。2012 年以前用的是 MODIS，一个像素宽 1 km。后来有了 VIIRS，像素是 375 m，能看到更多的小火。在非洲南部，同样的火，VIIRS 记下的火点数是 Aqua 卫星上 MODIS 的 [4.8 到 5.6 倍](reports/validation.md)。
 
 如果直接把两段记录接起来，2012 年的火看上去就像突然爆发了一样，2005 年的火季也没法和 2020 年的比较。这个项目就是去掉这个假的跳变。
+
+![非洲南部每月的火点数。把 MODIS 的记录直接接上 VIIRS，2012 年的数字会突然变成约五倍。](reports/figures/d1-1-problem.png)
+
+*非洲南部，对数坐标。实线是把旧传感器直接接到新传感器上，没有任何修正。虚线是旧传感器在 2012 年以后的继续记录：火没有变，变的是传感器。*
 
 ## 怎么做到的
 
@@ -100,4 +103,4 @@ uv run python -X utf8 pipeline.py global   # 然后生成全球版
 
 代码：[MIT](LICENSE)。数据：[CC BY 4.0](LICENSE-DATA)。
 
-火点数据来自 [NASA FIRMS](https://www.earthdata.nasa.gov/firms)，过火面积来自 GFED4.1s。地图轮廓来自 Natural Earth。放大后的底图 © Esri, HERE, Garmin，© OpenStreetMap contributors。
+火点数据来自 [NASA FIRMS](https://www.earthdata.nasa.gov/firms)，过火面积来自 GFED4.1s。地图轮廓来自 Natural Earth。夜晚地球和宣传片用了 NASA 的 Blue Marble、Worldview 和 GIBS 图像，旁白是合成语音（Kokoro-82M）。放大后的底图 © Esri, HERE, Garmin，© OpenStreetMap contributors。

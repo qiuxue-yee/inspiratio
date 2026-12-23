@@ -4,16 +4,19 @@ A monthly record of satellite fire detections for the whole world, November 2000
 
 [Open the website](https://qiuxue-yee.github.io/inspiratio/) · [Download the data](#download-the-data) · [中文](README.zh.md)
 
-<!-- FILM LOOP: replace this figure with the short loop from the film when it is ready. -->
-![Monthly fire detections in southern Africa. When the MODIS record is joined to the VIIRS record as it is, the count jumps about five times in 2012.](reports/figures/d1-1-problem.png)
+[![From the film: joined as they are, the two records jump almost sixfold between 2011 and 2014](docs/images/film-loop.webp)](https://qiuxue-yee.github.io/inspiratio/film/inspiratio.mp4)
 
-*Southern Africa, log scale. The solid line joins the old sensor to the new one with no correction. The dashed line is the old sensor carrying on after 2012: the fires did not change, the sensor did.*
+*Joined as they are, the two records jump almost sixfold. The planet did not catch fire; the camera got sharper. [Watch the film](https://qiuxue-yee.github.io/inspiratio/film/inspiratio.mp4) (1 min).*
 
 ## The problem
 
 NASA has counted fires from space since 2000. Until 2012 the counts came from MODIS, whose pixels are 1 km wide. Then came VIIRS, with 375 m pixels, and it sees many more small fires. In southern Africa, VIIRS records [4.8 to 5.6 times](reports/validation.md) as many detections as the Aqua MODIS sensor for the same fires.
 
 If you join the two records as they are, fire seems to explode in 2012. You cannot compare a fire season in 2005 with one in 2020. This project removes that jump.
+
+![Monthly fire detections in southern Africa. When the MODIS record is joined to the VIIRS record as it is, the count jumps about five times in 2012.](reports/figures/d1-1-problem.png)
+
+*Southern Africa, log scale. The solid line joins the old sensor to the new one with no correction. The dashed line is the old sensor carrying on after 2012: the fires did not change, the sensor did.*
 
 ## How it works
 
@@ -100,4 +103,4 @@ Built with [Team Inspiratio](https://github.com/team-inspiratio/inspiratio-space
 
 Code: [MIT](LICENSE). Data: [CC BY 4.0](LICENSE-DATA).
 
-Fire detections come from [NASA FIRMS](https://www.earthdata.nasa.gov/firms), burned area from GFED4.1s. Map outlines are from Natural Earth. The zoomed-in base maps are © Esri, HERE, Garmin and © OpenStreetMap contributors.
+Fire detections come from [NASA FIRMS](https://www.earthdata.nasa.gov/firms), burned area from GFED4.1s. Map outlines are from Natural Earth. The night globe and the film use NASA Blue Marble, Worldview and GIBS imagery; the narrator is a synthetic voice (Kokoro-82M). The zoomed-in base maps are © Esri, HERE, Garmin and © OpenStreetMap contributors.
