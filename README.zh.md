@@ -90,9 +90,9 @@ uv run python -X utf8 pipeline.py global   # 然后生成全球版
 | `config/`、`tests/`、`tools/` | 冻结的设置、测试、仓库检查（`tools/*.mjs` 属于网站） |
 | `src/`、`public/`、`prep/`、`test/` | 网站、网站的数据，以及准备这些数据的脚本 |
 
-## Ray 做了什么
+## 我做了什么
 
-Ray Zhou 负责项目的数据和算法部分：记录的下载和清洗、模型、盲测、全球版，还有这个网站。他批准了三个留出地区，在评分代码冻结前审看过代码，并决定了实验预算和数据发布（[决定记录](docs/decisions/)）。
+我负责项目的数据和算法部分：记录的下载和清洗、模型、盲测、全球版，还有这个网站。我批准了三个留出地区，在评分代码冻结前审看过代码，并决定了实验预算和数据发布（[决定记录](docs/decisions/)）。
 
 本项目与 [Team Inspiratio](https://github.com/team-inspiratio/inspiratio-space-apps-2026-challenge) 一起完成，参加 NASA Space Apps Challenge 2026，题目是 *Harmonization of MODIS and VIIRS Hot Spots*。队友把很多文档翻译成了英文。完整的参赛作品在团队仓库里。
 

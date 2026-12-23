@@ -90,9 +90,9 @@ A full rebuild needs about 50 GB of disk and a free [FIRMS key](https://firms.mo
 | `config/`, `tests/`, `tools/` | Frozen settings, tests, repository checks (`tools/*.mjs` is for the website) |
 | `src/`, `public/`, `prep/`, `test/` | Website, its data, and the scripts that prepare it |
 
-## What Ray did
+## What I did
 
-Ray Zhou was responsible for the data and algorithm side of the project: the download and cleaning of the records, the model, the blind test, the global version, and this website. He approved the three hold-out regions, reviewed the scoring code before it was frozen, and settled the budget and the release decisions ([decision records](docs/decisions/)).
+I was responsible for the data and algorithm side of the project: the download and cleaning of the records, the model, the blind test, the global version, and this website. I approved the three hold-out regions, reviewed the scoring code before it was frozen, and settled the budget and the release decisions ([decision records](docs/decisions/)).
 
 Built with [Team Inspiratio](https://github.com/team-inspiratio/inspiratio-space-apps-2026-challenge) for the NASA Space Apps Challenge 2026, *Harmonization of MODIS and VIIRS Hot Spots*. Teammates translated many of the documents into English. The team repository has the full submission.
 
