@@ -20,12 +20,12 @@ If you join the two records as they are, fire seems to explode in 2012. You cann
 1. **Clean.** 529 million detections from four satellites, 444 million after quality control ([cleaning report](reports/cleaning.md)).
 2. **Grid.** Count them by month in cells of 0.25° (about 28 km at the equator).
 3. **Learn the difference.** From 2014 to 2021 both sensors were flying. A two-stage LightGBM model learns what VIIRS would count from MODIS data, latitude and calendar month. The first stage decides whether VIIRS would see any fire, the second how many. It won out of [37 logged experiments](harmonization/experiments.csv).
-4. **Redraw the early years.** The model estimates every month up to 2013. From 2014 on, the record uses real VIIRS counts, except in the three test regions, where every month is an estimate. Each value is labelled as observed or estimated.
+4. **Redraw the early years.** The model estimates every month up to 2013. From 2014 on, the record uses real VIIRS counts, except in the three test regions, where every month is an estimate. In 12 months when the first VIIRS satellite had gaps, scaled counts from the second one (NOAA-20) are used. Each value is labelled with its source.
 5. **Test once.** The scoring rules were [written down and frozen](docs/preregistration.md) before any model was trained. The VIIRS data for the test years and test regions was never kept on the development machine. One cloud job fetched it, scored the sealed estimates and could not be run again ([how the test was run](results/README.md)).
 
 ## Results
 
-The error score is MALE, the average gap between estimate and truth on a log scale. Lower is better. The baseline is a simple ratio: MODIS times a factor for each region and calendar month.
+The error score is MALE, the average gap between estimate and truth on a log scale. Lower is better. The baseline is a simple ratio: the MODIS count times a fixed factor for each cell and calendar month.
 
 | Test | This model | Simple ratio | Difference | Source |
 |---|---:|---:|---:|---|
