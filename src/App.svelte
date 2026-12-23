@@ -15,6 +15,7 @@
   import LayersMenu from './components/LayersMenu.svelte'
   import MapLegend from './components/MapLegend.svelte'
   import Method from './components/Method.svelte'
+  import Glow from './components/Glow.svelte'
   import { CAPTURE } from './lib/clock'
   import { installCapture } from './lib/capture'
 
@@ -26,8 +27,10 @@
   const storyCards = $derived(vw >= 1100)
   // Below 1360 px the story's timeline runs under the cards; the gap between text and cards is too short for 26 years.
   const longBar = $derived(wide && vw < 1360 && !app.free)
-  /** Method & evidence or the footer is on screen: everything that floats steps aside. */
+  /** The dark globe, Method & evidence or the footer is on screen: everything that floats steps aside. */
   let reading = $state(false)
+  /** The dark globe section is behind the header. */
+  let night = $state(false)
   let intro: HTMLElement
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -71,7 +74,7 @@
     addEventListener('scroll', onScroll, { passive: true })
     onScroll()
 
-    // Floating UI steps aside as soon as Method & evidence arrives, and stays away through the footer.
+    // Floating UI steps aside as soon as the dark globe arrives, and stays away through the footer.
     const onScreen = new Map<Element, boolean>()
     const aside = new IntersectionObserver(
       (es) => {
@@ -80,7 +83,7 @@
       },
       { rootMargin: '0px 0px -4% 0px' },
     )
-    document.querySelectorAll('.method, footer.foot').forEach((el) => aside.observe(el))
+    document.querySelectorAll('.glow, .method, footer.foot').forEach((el) => aside.observe(el))
 
     loadWorld().then((w) => (world = w))
     loadUnits().then(async () => {
@@ -106,7 +109,7 @@
 <div class="veil" style:opacity={wide ? Math.min(1, app.introP * 1.5) * (app.free ? 0 : 1) : 0}></div>
 <div class="veil-b" style:opacity={wide || app.free ? 0 : 1}></div>
 
-<header class="top" class:story={app.introP > 0.3 && !app.free} class:reading>
+<header class="top" class:story={app.introP > 0.3 && !app.free} class:reading class:night>
   <a class="brand" href="#top" onclick={(e) => (e.preventDefault(), scrollTo({ top: 0, behavior: 'smooth' }))}>
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="4" r="2.2" fill="#f7c56f" /><circle cx="10" cy="4" r="2.8" fill="#f19a45" /><circle cx="16" cy="4" r="3.3" fill="#c0392b" /><circle cx="4" cy="10" r="2.8" fill="#f19a45" /><circle cx="10" cy="10" r="3.4" fill="#c0392b" /><circle cx="16" cy="10" r="3.6" fill="#4f1325" /><circle cx="4" cy="16" r="1.6" fill="#fbe7b1" /><circle cx="10" cy="16" r="2.4" fill="#f7c56f" /><circle cx="16" cy="16" r="3" fill="#e2662d" /></svg>
     Inspiratio
@@ -165,6 +168,8 @@
   <Story bind:this={story} />
 </main>
 
+<Glow {world} bind:night />
+
 <Method />
 
 <Footer />
@@ -198,6 +203,10 @@
   .top::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper); opacity: 0; transition: opacity 0.3s; }
   .top.story::before { opacity: 1; right: auto; width: 620px; background: linear-gradient(90deg, var(--paper) 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
   .top.reading::before { opacity: 1; border-bottom: 1px solid var(--rule); }
+  /* On the dark globe the bar has no background of its own. */
+  .top.night::before { opacity: 0; }
+  .top.night .brand { color: #f3f0ea; }
+  .brand { transition: color 0.3s; }
   .brand { pointer-events: auto; display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
   .brand svg { width: 22px; height: 22px; }
   .right { justify-self: end; display: flex; gap: 8px; }

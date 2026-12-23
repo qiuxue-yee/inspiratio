@@ -38,6 +38,7 @@
       </ul>
       <p class="small muted">
         All via NASA FIRMS (Fire Information for Resource Management System). Regions follow the GFED4.1s basis regions.
+        The land on the night globe is NASA's Blue Marble.
       </p>
     </section>
     <section>

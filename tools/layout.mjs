@@ -54,6 +54,13 @@ const measure = () => {
     zoom: get('.zoom'),
     harm: [...document.querySelectorAll('[role=radio]')].some((b) => b.textContent.includes('Direct splice') && seen(b)),
     method: get('.method'),
+    glow: get('.glow'),
+    glowText: text('.glow h2, .glow .words p, .glow .month'),
+    glowPlay: get('.glow .play'),
+    glowTrack: get('.glow .track'),
+    glowTicks: text('.glow .ticks span'),
+    glowDisc: document.querySelector('.glow .holder canvas')?.glow?.box.disc ?? null,
+    brand: getComputedStyle(document.querySelector('.brand')).color,
   }
 }
 const hit = (a, b, m = 0) => a && b && a.x0 < b.x1 + m && a.x1 > b.x0 - m && a.y0 < b.y1 + m && a.y1 > b.y0 - m
@@ -135,6 +142,24 @@ async function run([w, h]) {
     await shot('9-menu')
     ok('download menu whole', menu.reach === menu.n && menu.x0 >= 0 && menu.x1 <= w && menu.y0 >= 0 && menu.y1 <= h, `${menu.reach}/${menu.n} items reachable`)
     await page.mouse.click(5, h / 2)
+
+    // The dark globe: half way in, in place, and half way out.
+    for (const [name, at] of [['globe arriving', 0.5], ['globe', 0], ['globe leaving', -0.6]]) {
+      await page.evaluate((at) => window.scrollTo({ top: scrollY + document.querySelector('.glow').getBoundingClientRect().top - at * innerHeight, behavior: 'instant' }), at)
+      await page.waitForTimeout(at === 0 ? 4000 : 1500)
+      m = await page.evaluate(measure)
+      await shot(`9-${name.replace(' ', '-')}`)
+      ok(`${name}: floating cards out of the way`, !m.cards && !m.timeline && !m.legend)
+      ok(`${name}: header readable`, at > 0 ? m.headerFill > 0.9 && m.brand === 'rgb(22, 25, 29)' : m.headerFill < 0.1 && m.brand === 'rgb(243, 240, 234)', `${m.brand}, bar ${m.headerFill}`)
+      ok(`${name}: no sideways scrolling`, m.overflow <= 0, `${m.overflow} px`)
+      if (at !== 0) continue
+      const d = m.glowDisc, far = (t) => Math.hypot(Math.max(t.x0 - d.cx, 0, d.cx - t.x1), Math.max(t.y0 - d.cy, 0, d.cy - t.y1)) - d.r
+      ok('globe: fills the screen', Math.abs(m.glow.y0) < 2 && m.glow.h >= h - 1)
+      ok('globe: text and controls clear of the globe', !!d && [...m.glowText, m.glowPlay, m.glowTrack].every((t) => far(t) >= 4), d ? `r ${d.r.toFixed(0)}, ${Math.min(...m.glowText.map(far)).toFixed(0)} px` : 'no globe')
+      ok('globe: text and controls inside the screen', [...m.glowText, m.glowPlay, m.glowTrack, ...m.glowTicks].every((t) => t.x0 >= 0 && t.x1 <= w && t.y0 >= 0 && t.y1 <= h))
+      ok('globe: text clear of the header and of each other', !m.glowText.some((t) => t.y0 < m.header.y1) && !m.glowText.some((t) => hit(t, m.glowTrack) || hit(t, m.glowPlay)))
+      ok('globe: years readable', m.glowTicks.every((t, i, a) => !i || t.x0 >= a[i - 1].x1 + 4))
+    }
 
     for (const [name, sel, at] of [['method', '.method', 0], ['method-lower', '.method', 0.5], ['footer', 'footer.foot', 0]]) {
       await page.evaluate(([sel, at]) => {

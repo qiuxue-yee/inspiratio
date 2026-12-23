@@ -1467,7 +1467,7 @@
     io.observe(wrap)
 
     const tick = (_time: number, deltaMs: number) => {
-      if (document.hidden || !visible) return
+      if (document.hidden || !visible || app.covered) return
       // Watch frame pacing while things move; step the sharp layer down once if it is consistently slow.
       if (drewLast && sampled < 60) {
         sampled++

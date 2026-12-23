@@ -115,6 +115,8 @@ export const app = $state({
   free: false,
   /** The place cards are on screen during the story (they always are in the explorer). */
   storyCards: true,
+  /** The sections below the story hide the whole map: it need not draw. */
+  covered: false,
   /** Set when the reader operates the tool; the story then leaves the current step alone. */
   touched: false,
   /** True while jumping to the explorer, so steps passed on the way are not applied. */
