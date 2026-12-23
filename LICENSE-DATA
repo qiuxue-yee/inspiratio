@@ -1,0 +1,33 @@
+Data license
+
+The harmonized fire record is licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0).
+
+  Summary:    https://creativecommons.org/licenses/by/4.0/
+  Legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+This covers
+
+  - every file of the release "global-v1";
+  - the data files in this repository made from it: public/data/, public/tiles/,
+    public/stage/ and src/data/;
+  - the result tables and figures in reports/, results/ and docs/.
+
+You may share and adapt the data, also commercially, if you give credit, link to the
+license and say what you changed. Suggested credit:
+
+  Team Inspiratio (2026). Harmonized MODIS x VIIRS monthly active-fire
+  counts, 0.25 degree, 2000-11 to 2026-10, global-v1. CC BY 4.0.
+  https://github.com/qiuxue-yee/inspiratio
+
+Source data, which keep their own terms:
+
+  - NASA FIRMS active-fire data (MODIS Collection 6.1; VIIRS 375 m, S-NPP and NOAA-20):
+    "We acknowledge the use of data and imagery from NASA's Fire Information for Resource
+    Management System (FIRMS) (https://www.earthdata.nasa.gov/firms), part of NASA's
+    Earth Science Data and Information System (ESDIS)."
+  - GFED4.1s burned area and region map: van der Werf, G. R., et al. (2017), Earth System
+    Science Data, 9, 697-720.
+
+The map outlines in public/geo/ come from Natural Earth and are in the public domain.
+The code in this repository is under the MIT License; see LICENSE.
