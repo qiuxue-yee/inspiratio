@@ -28,3 +28,19 @@ out
 review
 review6
 docs/video-plan.md
+
+# Python pipeline: secrets, local data, environments
+.env
+.env.*
+!.env.example
+/data/
+*.parquet
+*.zip
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# The sealed blind-test submission is part of the record
+!results/submission.parquet

@@ -31,7 +31,7 @@ S15 on the task card requires "one-command reproduction in a clean environment (
 
 ## 3a. Acceptance result (2026-11-04)
 
-In a fresh clone (`94bdd93`) with the empty data directory `D:/inspiratio-repro`, running `uv run python -X utf8 pipeline.py all --from-release` took 87 minutes in total (41 minutes for the freeze stage, 42 for dataset v1, everything else under 2 minutes). `pipeline.py check`: **all 37 items passed**. `git status` in the clone is clean (`docs/anomaly-cases.json` differs only in Windows line endings; the content is identical).
+In a fresh clone (`94bdd93`) with an empty data directory, running `uv run python -X utf8 pipeline.py all --from-release` took 87 minutes in total (41 minutes for the freeze stage, 42 for dataset v1, everything else under 2 minutes). `pipeline.py check`: **all 37 items passed**. `git status` in the clone is clean (`docs/anomaly-cases.json` differs only in Windows line endings; the content is identical).
 
 The first check had 31 items passing and 6 failing, all of them v1 region files, for exactly the recount-record reason described above. After the check rule was fixed and the check rerun, all 37 passed. The data did not change at all.
 

@@ -3,7 +3,7 @@
 > The results of stage G, for a person to look over before Release `global-v1` is published (task card requirement).
 >
 > - Method: `docs/decisions/0013`; validation scores: `reports/global-scores.md`; notes for the front end: `docs/data-interface-global.md`.
-> - The files are on the local machine in `D:/inspiratio-data/processed/global-v1/` and have not been uploaded yet.
+> - When this review was written, the files had not been uploaded yet.
 
 ## 1. Acceptance checks (all passed)
 

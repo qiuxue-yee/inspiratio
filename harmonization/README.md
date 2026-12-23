@@ -1,7 +1,7 @@
 # harmonization: map of the code
 
 > The pipeline code, grouped by stage. To rebuild everything, run `uv run python -X utf8
-> pipeline.py all --from-release` from the repo root; you rarely need to call a module directly.
+> pipeline.py all` from the repo root (needs a FIRMS key and about 50 GB); you rarely need to call a module directly.
 > Files marked 🔒 are frozen (listed in `config/frozen-manifest.json`); only a human may change them.
 
 Data flows from left to right: **download → import → cleaning → gridding → baselines → model → freeze and blind grading → dataset → reports**. [`pipeline.py`](../pipeline.py) in the repository root calls these modules in order and checks the results.
@@ -23,4 +23,4 @@ Data flows from left to right: **download → import → cleaning → gridding �
 | S14 web page | `anomaly.py` | Reference implementation of the anomaly indicator, which the front end follows |
 | G global | `global_grid.py`, `series_global.py` | Global grid and global rerun |
 
-The full code of each experiment is on the `exp/lightgbm` branch; `experiments.csv` records all the experiments.
+`experiments.csv` records all 37 experiments. The code of each one is on a private branch of the team and is not published.

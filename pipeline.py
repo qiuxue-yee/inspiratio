@@ -1,7 +1,7 @@
 """One command to rebuild every result of this repository and check it (plan sections 7-8 and 10,
 task card 5-report S15).
 
-  uv run python -X utf8 pipeline.py all --from-release   # processed Release data-v0, no FIRMS key
+  uv run python -X utf8 pipeline.py all --from-release   # team only: Release data-v0 is private
   uv run python -X utf8 pipeline.py all                  # from the raw FIRMS/GFED files (~50 GB)
   uv run python -X utf8 pipeline.py check                # only compare the outputs
   uv run python -X utf8 pipeline.py list                 # stages and which are done
